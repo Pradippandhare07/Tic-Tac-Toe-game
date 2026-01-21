@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tic Tac Toe</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<h1>Tic Tac Toe (Single Player)</h1>
+
+<div id="board" class="board"></div>
+<h2 id="status"></h2>
+
+<div id="controls" class="hidden">
+    <button onclick="resetGame()">Play Again</button>
+</div>
+
+<script>
+let board = Array(9).fill(0);
+let currentPlayer = -1; // Human = X
+let gameOver = false;
+
+drawBoard();
+
+function drawBoard() {
+    const b = document.getElementById("board");
+    b.innerHTML = "";
+    board.forEach((v, i) => {
+        let cell = document.createElement("button");
+        cell.className = "cell";
+        cell.innerText = v === -1 ? "X" : v === 1 ? "O" : "";
+        cell.onclick = () => makeMove(i);
+        b.appendChild(cell);
+    });
+}
+
+function makeMove(i) {
+    if (board[i] !== 0 || gameOver) return;
+
+    board[i] = -1; // Human move
+    sendMove("computer");
+}
+
+function sendMove(turn) {
+    fetch("/play", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ board, turn })
+    })
+    .then(res => res.json())
+    .then(data => {
+        board = data.board;
+        drawBoard();
+
+        if (data.result === -1) endGame("You Win!");
+        else if (data.result === 1) endGame("Computer Wins!");
+        else if (!board.includes(0)) endGame(" Draw!");
+    });
+}
+
+function endGame(msg) {
+    gameOver = true;
+    document.getElementById("status").innerText = msg;
+    document.getElementById("controls").classList.remove("hidden");
+}
+
+function endGame(msg){
+    gameOver=true
+    document.getElementByID("status").innerText=msg
+    document.getElementById("controls").classList.remove("hidden")
+}
+
+function resetGame() {
+    board = Array(9).fill(0);
+    gameOver = false;
+    document.getElementById("status").innerText = "";
+    document.getElementById("controls").classList.add("hidden");
+    drawBoard();
+    
+}
+</script>
+
+</body>
+</html>
